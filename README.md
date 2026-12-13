@@ -31,7 +31,7 @@ Please note that the package has relocated from `app.photofox.vips-ffm` to `com.
 be published to `com.lopcode` and relocation packages will be published to `app.photofox` for at least 12 months.
 
 Figure out what you're trying to do by looking at the [libvips documentation](https://www.libvips.org/API/current/)
-first, then use it through one of the helper classes (for example, [VImage](https://vipsffm.photofox.app/app.photofox.vipsffm/app/photofox/vipsffm/VImage.html)).
+first, then use it through one of the helper classes (for example, [VImage](https://vips.lopcode.com/app.photofox.vipsffm/app/photofox/vipsffm/VImage.html)).
 There are also lots of examples in the [samples](#samples).
 
 You must enable native access for vips-ffm in your JVM runtime arguments. If you don't, you'll get a warning about
