@@ -34,7 +34,10 @@ public enum VipsInteresting implements VNamedEnum {
   INTERESTING_HIGH("VIPS_INTERESTING_HIGH", "high", 5),
 
   /// everything is interesting
-  INTERESTING_ALL("VIPS_INTERESTING_ALL", "all", 6);
+  INTERESTING_ALL("VIPS_INTERESTING_ALL", "all", 6),
+
+  /// use the specified point of interest
+  INTERESTING_SPECIFIC("VIPS_INTERESTING_SPECIFIC", "specific", 7);
 
   public static final String parentName = "VipsInteresting";
 

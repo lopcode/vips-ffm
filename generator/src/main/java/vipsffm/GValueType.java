@@ -11,6 +11,7 @@ public sealed interface GValueType permits GValueType.Simple, GValueType.Unknown
         ENUM,
         FLAGS,
         OBJECT,
+        POINTER,
         VIPS_IMAGE,
         VIPS_ARRAY_INT,
         VIPS_ARRAY_DOUBLE,
@@ -35,6 +36,7 @@ public sealed interface GValueType permits GValueType.Simple, GValueType.Unknown
             case "GEnum" -> Simple.ENUM;
             case "GFlags" -> Simple.FLAGS;
             case "GObject" -> Simple.OBJECT;
+            case "gpointer" -> Simple.POINTER;
             case "VipsImage" -> Simple.VIPS_IMAGE;
             case "VipsArrayInt" -> Simple.VIPS_ARRAY_INT;
             case "VipsArrayDouble" -> Simple.VIPS_ARRAY_DOUBLE;

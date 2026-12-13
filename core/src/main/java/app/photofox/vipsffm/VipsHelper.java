@@ -1562,6 +1562,18 @@ public final class VipsHelper {
 
   /// Binding for:
   /// ```c
+  /// int vips_image_get_loop(VipsImage *image)
+  /// ```
+  public static int image_get_loop(MemorySegment image) throws VipsError {
+    if(!VipsValidation.isValidPointer(image)) {
+      VipsValidation.throwInvalidInputError("vips_image_get_loop", "image");
+    }
+    var result = VipsRaw.vips_image_get_loop(image);
+    return result;
+  }
+
+  /// Binding for:
+  /// ```c
   /// int vips_image_get_n_subifds(VipsImage *image)
   /// ```
   public static int image_get_n_subifds(MemorySegment image) throws VipsError {
@@ -1826,6 +1838,23 @@ public final class VipsHelper {
       VipsValidation.throwInvalidInputError("vips_image_get_blob", "length");
     }
     var result = VipsRaw.vips_image_get_blob(image, name, data, length);
+    return result;
+  }
+
+  /// Binding for:
+  /// ```c
+  /// int vips_image_get_blob_value(const VipsImage *image, const char *name, VipsBlob **blob)
+  /// ```
+  public static int image_get_blob_value(Arena arena, MemorySegment image, String nameString,
+      MemorySegment blob) throws VipsError {
+    if(!VipsValidation.isValidPointer(image)) {
+      VipsValidation.throwInvalidInputError("vips_image_get_blob_value", "image");
+    }
+    var name = arena.allocateFrom(nameString);
+    if(!VipsValidation.isValidPointer(blob)) {
+      VipsValidation.throwInvalidInputError("vips_image_get_blob_value", "blob");
+    }
+    var result = VipsRaw.vips_image_get_blob_value(image, name, blob);
     return result;
   }
 

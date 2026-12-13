@@ -16,10 +16,10 @@ public enum VipsOperationBoolean implements VNamedEnum {
   /// `^`
   OPERATION_BOOLEAN_EOR("VIPS_OPERATION_BOOLEAN_EOR", "eor", 2),
 
-  /// `>>`
+  /// `<<`
   OPERATION_BOOLEAN_LSHIFT("VIPS_OPERATION_BOOLEAN_LSHIFT", "lshift", 3),
 
-  /// `<<`
+  /// `>>`
   OPERATION_BOOLEAN_RSHIFT("VIPS_OPERATION_BOOLEAN_RSHIFT", "rshift", 4);
 
   public static final String parentName = "VipsOperationBoolean";

@@ -8984,6 +8984,64 @@ public class VipsRaw {
         }
     }
 
+    private static class vips_image_get_loop {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            VipsRaw.C_INT,
+            VipsRaw.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = VipsRaw.findOrThrow("vips_image_get_loop");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * extern int vips_image_get_loop(VipsImage *image)
+     * }
+     */
+    public static FunctionDescriptor vips_image_get_loop$descriptor() {
+        return vips_image_get_loop.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * extern int vips_image_get_loop(VipsImage *image)
+     * }
+     */
+    public static MethodHandle vips_image_get_loop$handle() {
+        return vips_image_get_loop.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * extern int vips_image_get_loop(VipsImage *image)
+     * }
+     */
+    public static MemorySegment vips_image_get_loop$address() {
+        return vips_image_get_loop.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * extern int vips_image_get_loop(VipsImage *image)
+     * }
+     */
+    public static int vips_image_get_loop(MemorySegment image) {
+        var mh$ = vips_image_get_loop.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("vips_image_get_loop", image);
+            }
+            return (int)mh$.invokeExact(image);
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
     private static class vips_image_get_n_subifds {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             VipsRaw.C_INT,
@@ -10042,6 +10100,66 @@ public class VipsRaw {
                 traceDowncall("vips_image_get_blob", image, name, data, length);
             }
             return (int)mh$.invokeExact(image, name, data, length);
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class vips_image_get_blob_value {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            VipsRaw.C_INT,
+            VipsRaw.C_POINTER,
+            VipsRaw.C_POINTER,
+            VipsRaw.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = VipsRaw.findOrThrow("vips_image_get_blob_value");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * extern int vips_image_get_blob_value(const VipsImage *image, const char *name, VipsBlob **blob)
+     * }
+     */
+    public static FunctionDescriptor vips_image_get_blob_value$descriptor() {
+        return vips_image_get_blob_value.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * extern int vips_image_get_blob_value(const VipsImage *image, const char *name, VipsBlob **blob)
+     * }
+     */
+    public static MethodHandle vips_image_get_blob_value$handle() {
+        return vips_image_get_blob_value.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * extern int vips_image_get_blob_value(const VipsImage *image, const char *name, VipsBlob **blob)
+     * }
+     */
+    public static MemorySegment vips_image_get_blob_value$address() {
+        return vips_image_get_blob_value.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * extern int vips_image_get_blob_value(const VipsImage *image, const char *name, VipsBlob **blob)
+     * }
+     */
+    public static int vips_image_get_blob_value(MemorySegment image, MemorySegment name, MemorySegment blob) {
+        var mh$ = vips_image_get_blob_value.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("vips_image_get_blob_value", image, name, blob);
+            }
+            return (int)mh$.invokeExact(image, name, blob);
         } catch (Throwable ex$) {
            throw new AssertionError("should not reach here", ex$);
         }
@@ -11712,10 +11830,28 @@ public class VipsRaw {
     public static int VIPS_FOREIGN_SAVEABLE_ALPHA() {
         return VIPS_FOREIGN_SAVEABLE_ALPHA;
     }
-    private static final int VIPS_FOREIGN_SAVEABLE_ALL = (int)15L;
+    private static final int VIPS_FOREIGN_SAVEABLE_CICP = (int)16L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.VIPS_FOREIGN_SAVEABLE_ALL = 15
+     * enum <anonymous>.VIPS_FOREIGN_SAVEABLE_CICP = 16
+     * }
+     */
+    public static int VIPS_FOREIGN_SAVEABLE_CICP() {
+        return VIPS_FOREIGN_SAVEABLE_CICP;
+    }
+    private static final int VIPS_FOREIGN_SAVEABLE_scRGB = (int)32L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_FOREIGN_SAVEABLE_scRGB = 32
+     * }
+     */
+    public static int VIPS_FOREIGN_SAVEABLE_scRGB() {
+        return VIPS_FOREIGN_SAVEABLE_scRGB;
+    }
+    private static final int VIPS_FOREIGN_SAVEABLE_ALL = (int)63L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_FOREIGN_SAVEABLE_ALL = 63
      * }
      */
     public static int VIPS_FOREIGN_SAVEABLE_ALL() {
@@ -13236,6 +13372,15 @@ public class VipsRaw {
     public static int VIPS_INTERESTING_ALL() {
         return VIPS_INTERESTING_ALL;
     }
+    private static final int VIPS_INTERESTING_SPECIFIC = (int)7L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_INTERESTING_SPECIFIC = 7
+     * }
+     */
+    public static int VIPS_INTERESTING_SPECIFIC() {
+        return VIPS_INTERESTING_SPECIFIC;
+    }
     private static final int VIPS_BLEND_MODE_CLEAR = (int)0L;
     /**
      * {@snippet lang=c :
@@ -13461,6 +13606,42 @@ public class VipsRaw {
     public static int VIPS_BLEND_MODE_EXCLUSION() {
         return VIPS_BLEND_MODE_EXCLUSION;
     }
+    private static final int VIPS_BLEND_MODE_HUE = (int)25L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_BLEND_MODE_HUE = 25
+     * }
+     */
+    public static int VIPS_BLEND_MODE_HUE() {
+        return VIPS_BLEND_MODE_HUE;
+    }
+    private static final int VIPS_BLEND_MODE_SATURATION = (int)26L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_BLEND_MODE_SATURATION = 26
+     * }
+     */
+    public static int VIPS_BLEND_MODE_SATURATION() {
+        return VIPS_BLEND_MODE_SATURATION;
+    }
+    private static final int VIPS_BLEND_MODE_COLOUR = (int)27L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_BLEND_MODE_COLOUR = 27
+     * }
+     */
+    public static int VIPS_BLEND_MODE_COLOUR() {
+        return VIPS_BLEND_MODE_COLOUR;
+    }
+    private static final int VIPS_BLEND_MODE_LUMINOSITY = (int)28L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_BLEND_MODE_LUMINOSITY = 28
+     * }
+     */
+    public static int VIPS_BLEND_MODE_LUMINOSITY() {
+        return VIPS_BLEND_MODE_LUMINOSITY;
+    }
     private static final int VIPS_COMBINE_MAX = (int)0L;
     /**
      * {@snippet lang=c :
@@ -13677,6 +13858,393 @@ public class VipsRaw {
     public static int VIPS_PCS_XYZ() {
         return VIPS_PCS_XYZ;
     }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_BT709 = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_BT709 = 1
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_BT709() {
+        return VIPS_CICP_COLOUR_PRIMARIES_BT709;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_UNSPECIFIED = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_UNSPECIFIED = 2
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_UNSPECIFIED() {
+        return VIPS_CICP_COLOUR_PRIMARIES_UNSPECIFIED;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_BT470M = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_BT470M = 4
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_BT470M() {
+        return VIPS_CICP_COLOUR_PRIMARIES_BT470M;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_BT470BG = (int)5L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_BT470BG = 5
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_BT470BG() {
+        return VIPS_CICP_COLOUR_PRIMARIES_BT470BG;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_BT601 = (int)6L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_BT601 = 6
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_BT601() {
+        return VIPS_CICP_COLOUR_PRIMARIES_BT601;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_SMPTE240 = (int)7L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_SMPTE240 = 7
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_SMPTE240() {
+        return VIPS_CICP_COLOUR_PRIMARIES_SMPTE240;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_GENERIC_FILM = (int)8L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_GENERIC_FILM = 8
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_GENERIC_FILM() {
+        return VIPS_CICP_COLOUR_PRIMARIES_GENERIC_FILM;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_BT2020 = (int)9L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_BT2020 = 9
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_BT2020() {
+        return VIPS_CICP_COLOUR_PRIMARIES_BT2020;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_SMPTE428 = (int)10L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_SMPTE428 = 10
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_SMPTE428() {
+        return VIPS_CICP_COLOUR_PRIMARIES_SMPTE428;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_SMPTE431 = (int)11L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_SMPTE431 = 11
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_SMPTE431() {
+        return VIPS_CICP_COLOUR_PRIMARIES_SMPTE431;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_SMPTE432 = (int)12L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_SMPTE432 = 12
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_SMPTE432() {
+        return VIPS_CICP_COLOUR_PRIMARIES_SMPTE432;
+    }
+    private static final int VIPS_CICP_COLOUR_PRIMARIES_EBU3213 = (int)22L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_COLOUR_PRIMARIES_EBU3213 = 22
+     * }
+     */
+    public static int VIPS_CICP_COLOUR_PRIMARIES_EBU3213() {
+        return VIPS_CICP_COLOUR_PRIMARIES_EBU3213;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT709 = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT709 = 1
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT709() {
+        return VIPS_CICP_TRANSFER_BT709;
+    }
+    private static final int VIPS_CICP_TRANSFER_UNSPECIFIED = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_UNSPECIFIED = 2
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_UNSPECIFIED() {
+        return VIPS_CICP_TRANSFER_UNSPECIFIED;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT470M = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT470M = 4
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT470M() {
+        return VIPS_CICP_TRANSFER_BT470M;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT470BG = (int)5L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT470BG = 5
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT470BG() {
+        return VIPS_CICP_TRANSFER_BT470BG;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT601 = (int)6L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT601 = 6
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT601() {
+        return VIPS_CICP_TRANSFER_BT601;
+    }
+    private static final int VIPS_CICP_TRANSFER_SMPTE240 = (int)7L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_SMPTE240 = 7
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_SMPTE240() {
+        return VIPS_CICP_TRANSFER_SMPTE240;
+    }
+    private static final int VIPS_CICP_TRANSFER_LINEAR = (int)8L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_LINEAR = 8
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_LINEAR() {
+        return VIPS_CICP_TRANSFER_LINEAR;
+    }
+    private static final int VIPS_CICP_TRANSFER_LOG_100 = (int)9L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_LOG_100 = 9
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_LOG_100() {
+        return VIPS_CICP_TRANSFER_LOG_100;
+    }
+    private static final int VIPS_CICP_TRANSFER_LOG_100_SQRT10 = (int)10L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_LOG_100_SQRT10 = 10
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_LOG_100_SQRT10() {
+        return VIPS_CICP_TRANSFER_LOG_100_SQRT10;
+    }
+    private static final int VIPS_CICP_TRANSFER_IEC61966 = (int)11L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_IEC61966 = 11
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_IEC61966() {
+        return VIPS_CICP_TRANSFER_IEC61966;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT1361 = (int)12L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT1361 = 12
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT1361() {
+        return VIPS_CICP_TRANSFER_BT1361;
+    }
+    private static final int VIPS_CICP_TRANSFER_SRGB = (int)13L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_SRGB = 13
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_SRGB() {
+        return VIPS_CICP_TRANSFER_SRGB;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT2020_10BIT = (int)14L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT2020_10BIT = 14
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT2020_10BIT() {
+        return VIPS_CICP_TRANSFER_BT2020_10BIT;
+    }
+    private static final int VIPS_CICP_TRANSFER_BT2020_12BIT = (int)15L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_BT2020_12BIT = 15
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_BT2020_12BIT() {
+        return VIPS_CICP_TRANSFER_BT2020_12BIT;
+    }
+    private static final int VIPS_CICP_TRANSFER_PQ = (int)16L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_PQ = 16
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_PQ() {
+        return VIPS_CICP_TRANSFER_PQ;
+    }
+    private static final int VIPS_CICP_TRANSFER_SMPTE428 = (int)17L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_SMPTE428 = 17
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_SMPTE428() {
+        return VIPS_CICP_TRANSFER_SMPTE428;
+    }
+    private static final int VIPS_CICP_TRANSFER_HLG = (int)18L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_TRANSFER_HLG = 18
+     * }
+     */
+    public static int VIPS_CICP_TRANSFER_HLG() {
+        return VIPS_CICP_TRANSFER_HLG;
+    }
+    private static final int VIPS_CICP_MATRIX_RGB = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_RGB = 0
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_RGB() {
+        return VIPS_CICP_MATRIX_RGB;
+    }
+    private static final int VIPS_CICP_MATRIX_BT709 = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_BT709 = 1
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_BT709() {
+        return VIPS_CICP_MATRIX_BT709;
+    }
+    private static final int VIPS_CICP_MATRIX_UNSPECIFIED = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_UNSPECIFIED = 2
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_UNSPECIFIED() {
+        return VIPS_CICP_MATRIX_UNSPECIFIED;
+    }
+    private static final int VIPS_CICP_MATRIX_FCC = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_FCC = 4
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_FCC() {
+        return VIPS_CICP_MATRIX_FCC;
+    }
+    private static final int VIPS_CICP_MATRIX_BT470BG = (int)5L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_BT470BG = 5
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_BT470BG() {
+        return VIPS_CICP_MATRIX_BT470BG;
+    }
+    private static final int VIPS_CICP_MATRIX_BT601 = (int)6L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_BT601 = 6
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_BT601() {
+        return VIPS_CICP_MATRIX_BT601;
+    }
+    private static final int VIPS_CICP_MATRIX_SMPTE240 = (int)7L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_SMPTE240 = 7
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_SMPTE240() {
+        return VIPS_CICP_MATRIX_SMPTE240;
+    }
+    private static final int VIPS_CICP_MATRIX_YCGCO = (int)8L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_YCGCO = 8
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_YCGCO() {
+        return VIPS_CICP_MATRIX_YCGCO;
+    }
+    private static final int VIPS_CICP_MATRIX_BT2020_NCL = (int)9L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_BT2020_NCL = 9
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_BT2020_NCL() {
+        return VIPS_CICP_MATRIX_BT2020_NCL;
+    }
+    private static final int VIPS_CICP_MATRIX_BT2020_CL = (int)10L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_BT2020_CL = 10
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_BT2020_CL() {
+        return VIPS_CICP_MATRIX_BT2020_CL;
+    }
+    private static final int VIPS_CICP_MATRIX_SMPTE2085 = (int)11L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_SMPTE2085 = 11
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_SMPTE2085() {
+        return VIPS_CICP_MATRIX_SMPTE2085;
+    }
+    private static final int VIPS_CICP_MATRIX_CHROMA_NCL = (int)12L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_CHROMA_NCL = 12
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_CHROMA_NCL() {
+        return VIPS_CICP_MATRIX_CHROMA_NCL;
+    }
+    private static final int VIPS_CICP_MATRIX_CHROMA_CL = (int)13L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_CHROMA_CL = 13
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_CHROMA_CL() {
+        return VIPS_CICP_MATRIX_CHROMA_CL;
+    }
+    private static final int VIPS_CICP_MATRIX_ICTCP = (int)14L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.VIPS_CICP_MATRIX_ICTCP = 14
+     * }
+     */
+    public static int VIPS_CICP_MATRIX_ICTCP() {
+        return VIPS_CICP_MATRIX_ICTCP;
+    }
     private static final int VIPS_COMBINE_MODE_SET = (int)0L;
     /**
      * {@snippet lang=c :
@@ -13766,33 +14334,6 @@ public class VipsRaw {
      */
     public static int VIPS_SDF_SHAPE_LINE() {
         return VIPS_SDF_SHAPE_LINE;
-    }
-    private static final int VIPS_FOREIGN_JPEG_SUBSAMPLE_AUTO = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.VIPS_FOREIGN_JPEG_SUBSAMPLE_AUTO = 0
-     * }
-     */
-    public static int VIPS_FOREIGN_JPEG_SUBSAMPLE_AUTO() {
-        return VIPS_FOREIGN_JPEG_SUBSAMPLE_AUTO;
-    }
-    private static final int VIPS_FOREIGN_JPEG_SUBSAMPLE_ON = (int)1L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.VIPS_FOREIGN_JPEG_SUBSAMPLE_ON = 1
-     * }
-     */
-    public static int VIPS_FOREIGN_JPEG_SUBSAMPLE_ON() {
-        return VIPS_FOREIGN_JPEG_SUBSAMPLE_ON;
-    }
-    private static final int VIPS_FOREIGN_JPEG_SUBSAMPLE_OFF = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.VIPS_FOREIGN_JPEG_SUBSAMPLE_OFF = 2
-     * }
-     */
-    public static int VIPS_FOREIGN_JPEG_SUBSAMPLE_OFF() {
-        return VIPS_FOREIGN_JPEG_SUBSAMPLE_OFF;
     }
 
     private static class vips_init {
@@ -14621,6 +15162,105 @@ public class VipsRaw {
         }
         return Holder.VIPS_META_TILE_HEIGHT;
     }
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_META_CICP_COLOUR_PRIMARIES "cicp-colour-primaries"
+     * }
+     */
+    public static MemorySegment VIPS_META_CICP_COLOUR_PRIMARIES() {
+        class Holder {
+            static final MemorySegment VIPS_META_CICP_COLOUR_PRIMARIES
+                = VipsRaw.LIBRARY_ARENA.allocateFrom("cicp-colour-primaries");
+        }
+        return Holder.VIPS_META_CICP_COLOUR_PRIMARIES;
+    }
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_META_CICP_TRANSFER_CHARACTERISTICS "cicp-transfer-characteristics"
+     * }
+     */
+    public static MemorySegment VIPS_META_CICP_TRANSFER_CHARACTERISTICS() {
+        class Holder {
+            static final MemorySegment VIPS_META_CICP_TRANSFER_CHARACTERISTICS
+                = VipsRaw.LIBRARY_ARENA.allocateFrom("cicp-transfer-characteristics");
+        }
+        return Holder.VIPS_META_CICP_TRANSFER_CHARACTERISTICS;
+    }
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_META_CICP_MATRIX_COEFFICIENTS "cicp-matrix-coefficients"
+     * }
+     */
+    public static MemorySegment VIPS_META_CICP_MATRIX_COEFFICIENTS() {
+        class Holder {
+            static final MemorySegment VIPS_META_CICP_MATRIX_COEFFICIENTS
+                = VipsRaw.LIBRARY_ARENA.allocateFrom("cicp-matrix-coefficients");
+        }
+        return Holder.VIPS_META_CICP_MATRIX_COEFFICIENTS;
+    }
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_META_CICP_FULL_RANGE_FLAG "cicp-full-range-flag"
+     * }
+     */
+    public static MemorySegment VIPS_META_CICP_FULL_RANGE_FLAG() {
+        class Holder {
+            static final MemorySegment VIPS_META_CICP_FULL_RANGE_FLAG
+                = VipsRaw.LIBRARY_ARENA.allocateFrom("cicp-full-range-flag");
+        }
+        return Holder.VIPS_META_CICP_FULL_RANGE_FLAG;
+    }
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_META_CLLI_MAX_CONTENT_LIGHT_LEVEL "clli-max-content-light-level"
+     * }
+     */
+    public static MemorySegment VIPS_META_CLLI_MAX_CONTENT_LIGHT_LEVEL() {
+        class Holder {
+            static final MemorySegment VIPS_META_CLLI_MAX_CONTENT_LIGHT_LEVEL
+                = VipsRaw.LIBRARY_ARENA.allocateFrom("clli-max-content-light-level");
+        }
+        return Holder.VIPS_META_CLLI_MAX_CONTENT_LIGHT_LEVEL;
+    }
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_META_CLLI_MAX_FRAME_AVERAGE_LIGHT_LEVEL "clli-max-frame-average-light-level"
+     * }
+     */
+    public static MemorySegment VIPS_META_CLLI_MAX_FRAME_AVERAGE_LIGHT_LEVEL() {
+        class Holder {
+            static final MemorySegment VIPS_META_CLLI_MAX_FRAME_AVERAGE_LIGHT_LEVEL
+                = VipsRaw.LIBRARY_ARENA.allocateFrom("clli-max-frame-average-light-level");
+        }
+        return Holder.VIPS_META_CLLI_MAX_FRAME_AVERAGE_LIGHT_LEVEL;
+    }
+    private static final int VIPS_FOREIGN_SAVEABLE_ALL_MASK = (int)63L;
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_FOREIGN_SAVEABLE_ALL_MASK 63
+     * }
+     */
+    public static int VIPS_FOREIGN_SAVEABLE_ALL_MASK() {
+        return VIPS_FOREIGN_SAVEABLE_ALL_MASK;
+    }
+    private static final int VIPS_FOREIGN_CODING_ALL_MASK = (int)7L;
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_FOREIGN_CODING_ALL_MASK 7
+     * }
+     */
+    public static int VIPS_FOREIGN_CODING_ALL_MASK() {
+        return VIPS_FOREIGN_CODING_ALL_MASK;
+    }
+    private static final int VIPS_FOREIGN_KEEP_ALL_MASK = (int)63L;
+    /**
+     * {@snippet lang=c :
+     * #define VIPS_FOREIGN_KEEP_ALL_MASK 63
+     * }
+     */
+    public static int VIPS_FOREIGN_KEEP_ALL_MASK() {
+        return VIPS_FOREIGN_KEEP_ALL_MASK;
+    }
     private static final double VIPS_D93_X0 = 89.74d;
     /**
      * {@snippet lang=c :
@@ -14890,243 +15530,6 @@ public class VipsRaw {
      */
     public static double VIPS_D3250_Z0() {
         return VIPS_D3250_Z0;
-    }
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_META_IPCT_NAME "iptc-data"
-     * }
-     */
-    public static MemorySegment VIPS_META_IPCT_NAME() {
-        class Holder {
-            static final MemorySegment VIPS_META_IPCT_NAME
-                = VipsRaw.LIBRARY_ARENA.allocateFrom("iptc-data");
-        }
-        return Holder.VIPS_META_IPCT_NAME;
-    }
-    private static final int VIPS_MASK_IDEAL_HIGHPASS = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_IDEAL_HIGHPASS 0
-     * }
-     */
-    public static int VIPS_MASK_IDEAL_HIGHPASS() {
-        return VIPS_MASK_IDEAL_HIGHPASS;
-    }
-    private static final int VIPS_MASK_IDEAL_LOWPASS = (int)1L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_IDEAL_LOWPASS 1
-     * }
-     */
-    public static int VIPS_MASK_IDEAL_LOWPASS() {
-        return VIPS_MASK_IDEAL_LOWPASS;
-    }
-    private static final int VIPS_MASK_BUTTERWORTH_HIGHPASS = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_BUTTERWORTH_HIGHPASS 2
-     * }
-     */
-    public static int VIPS_MASK_BUTTERWORTH_HIGHPASS() {
-        return VIPS_MASK_BUTTERWORTH_HIGHPASS;
-    }
-    private static final int VIPS_MASK_BUTTERWORTH_LOWPASS = (int)3L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_BUTTERWORTH_LOWPASS 3
-     * }
-     */
-    public static int VIPS_MASK_BUTTERWORTH_LOWPASS() {
-        return VIPS_MASK_BUTTERWORTH_LOWPASS;
-    }
-    private static final int VIPS_MASK_GAUSS_HIGHPASS = (int)4L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_GAUSS_HIGHPASS 4
-     * }
-     */
-    public static int VIPS_MASK_GAUSS_HIGHPASS() {
-        return VIPS_MASK_GAUSS_HIGHPASS;
-    }
-    private static final int VIPS_MASK_GAUSS_LOWPASS = (int)5L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_GAUSS_LOWPASS 5
-     * }
-     */
-    public static int VIPS_MASK_GAUSS_LOWPASS() {
-        return VIPS_MASK_GAUSS_LOWPASS;
-    }
-    private static final int VIPS_MASK_IDEAL_RINGPASS = (int)6L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_IDEAL_RINGPASS 6
-     * }
-     */
-    public static int VIPS_MASK_IDEAL_RINGPASS() {
-        return VIPS_MASK_IDEAL_RINGPASS;
-    }
-    private static final int VIPS_MASK_IDEAL_RINGREJECT = (int)7L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_IDEAL_RINGREJECT 7
-     * }
-     */
-    public static int VIPS_MASK_IDEAL_RINGREJECT() {
-        return VIPS_MASK_IDEAL_RINGREJECT;
-    }
-    private static final int VIPS_MASK_BUTTERWORTH_RINGPASS = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_BUTTERWORTH_RINGPASS 8
-     * }
-     */
-    public static int VIPS_MASK_BUTTERWORTH_RINGPASS() {
-        return VIPS_MASK_BUTTERWORTH_RINGPASS;
-    }
-    private static final int VIPS_MASK_BUTTERWORTH_RINGREJECT = (int)9L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_BUTTERWORTH_RINGREJECT 9
-     * }
-     */
-    public static int VIPS_MASK_BUTTERWORTH_RINGREJECT() {
-        return VIPS_MASK_BUTTERWORTH_RINGREJECT;
-    }
-    private static final int VIPS_MASK_GAUSS_RINGPASS = (int)10L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_GAUSS_RINGPASS 10
-     * }
-     */
-    public static int VIPS_MASK_GAUSS_RINGPASS() {
-        return VIPS_MASK_GAUSS_RINGPASS;
-    }
-    private static final int VIPS_MASK_GAUSS_RINGREJECT = (int)11L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_GAUSS_RINGREJECT 11
-     * }
-     */
-    public static int VIPS_MASK_GAUSS_RINGREJECT() {
-        return VIPS_MASK_GAUSS_RINGREJECT;
-    }
-    private static final int VIPS_MASK_IDEAL_BANDPASS = (int)12L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_IDEAL_BANDPASS 12
-     * }
-     */
-    public static int VIPS_MASK_IDEAL_BANDPASS() {
-        return VIPS_MASK_IDEAL_BANDPASS;
-    }
-    private static final int VIPS_MASK_IDEAL_BANDREJECT = (int)13L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_IDEAL_BANDREJECT 13
-     * }
-     */
-    public static int VIPS_MASK_IDEAL_BANDREJECT() {
-        return VIPS_MASK_IDEAL_BANDREJECT;
-    }
-    private static final int VIPS_MASK_BUTTERWORTH_BANDPASS = (int)14L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_BUTTERWORTH_BANDPASS 14
-     * }
-     */
-    public static int VIPS_MASK_BUTTERWORTH_BANDPASS() {
-        return VIPS_MASK_BUTTERWORTH_BANDPASS;
-    }
-    private static final int VIPS_MASK_BUTTERWORTH_BANDREJECT = (int)15L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_BUTTERWORTH_BANDREJECT 15
-     * }
-     */
-    public static int VIPS_MASK_BUTTERWORTH_BANDREJECT() {
-        return VIPS_MASK_BUTTERWORTH_BANDREJECT;
-    }
-    private static final int VIPS_MASK_GAUSS_BANDPASS = (int)16L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_GAUSS_BANDPASS 16
-     * }
-     */
-    public static int VIPS_MASK_GAUSS_BANDPASS() {
-        return VIPS_MASK_GAUSS_BANDPASS;
-    }
-    private static final int VIPS_MASK_GAUSS_BANDREJECT = (int)17L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_GAUSS_BANDREJECT 17
-     * }
-     */
-    public static int VIPS_MASK_GAUSS_BANDREJECT() {
-        return VIPS_MASK_GAUSS_BANDREJECT;
-    }
-    private static final int VIPS_MASK_FRACTAL_FLT = (int)18L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_MASK_FRACTAL_FLT 18
-     * }
-     */
-    public static int VIPS_MASK_FRACTAL_FLT() {
-        return VIPS_MASK_FRACTAL_FLT;
-    }
-    private static final int VIPS_SAVEABLE_ANY = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_SAVEABLE_ANY 0
-     * }
-     */
-    public static int VIPS_SAVEABLE_ANY() {
-        return VIPS_SAVEABLE_ANY;
-    }
-    private static final int VIPS_SAVEABLE_MONO = (int)1L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_SAVEABLE_MONO 1
-     * }
-     */
-    public static int VIPS_SAVEABLE_MONO() {
-        return VIPS_SAVEABLE_MONO;
-    }
-    private static final int VIPS_SAVEABLE_RGB = (int)3L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_SAVEABLE_RGB 3
-     * }
-     */
-    public static int VIPS_SAVEABLE_RGB() {
-        return VIPS_SAVEABLE_RGB;
-    }
-    private static final int VIPS_SAVEABLE_RGBA = (int)11L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_SAVEABLE_RGBA 11
-     * }
-     */
-    public static int VIPS_SAVEABLE_RGBA() {
-        return VIPS_SAVEABLE_RGBA;
-    }
-    private static final int VIPS_SAVEABLE_RGBA_ONLY = (int)10L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_SAVEABLE_RGBA_ONLY 10
-     * }
-     */
-    public static int VIPS_SAVEABLE_RGBA_ONLY() {
-        return VIPS_SAVEABLE_RGBA_ONLY;
-    }
-    private static final int VIPS_SAVEABLE_RGB_CMYK = (int)7L;
-    /**
-     * {@snippet lang=c :
-     * #define VIPS_SAVEABLE_RGB_CMYK 7
-     * }
-     */
-    public static int VIPS_SAVEABLE_RGB_CMYK() {
-        return VIPS_SAVEABLE_RGB_CMYK;
     }
 }
 

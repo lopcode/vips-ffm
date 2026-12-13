@@ -6,6 +6,9 @@ import app.photofox.vipsffm.enums.VipsAngle;
 import app.photofox.vipsffm.enums.VipsAngle45;
 import app.photofox.vipsffm.enums.VipsBandFormat;
 import app.photofox.vipsffm.enums.VipsBlendMode;
+import app.photofox.vipsffm.enums.VipsCICPColourPrimaries;
+import app.photofox.vipsffm.enums.VipsCICPMatrixCoefficients;
+import app.photofox.vipsffm.enums.VipsCICPTransferCharacteristics;
 import app.photofox.vipsffm.enums.VipsCoding;
 import app.photofox.vipsffm.enums.VipsCombine;
 import app.photofox.vipsffm.enums.VipsCombineMode;
@@ -97,7 +100,38 @@ public final class VImage {
     return this.address;
   }
 
+  /// Transform an image with CICP signal to scRGB. If present, the target colour
+  /// encoding is set by the CICP tags on `in`. These can be overridden with those
+  /// specified via the optional CICP arguments.
+  ///
+  /// PQ and HLG are scaled so that 1.0 is BT.2408 reference white (203 nits).
+  ///
+  /// This operation does not remove CICP metadata from `out`. The following tags
+  /// should be updated or removed to reflect the conversion:
+  /// - `META_CICP_COLOUR_PRIMARIES`
+  /// - `META_CICP_TRANSFER_CHARACTERISTICS`
+  /// - `META_CICP_MATRIX_COEFFICIENTS`
+  /// - `META_CICP_FULL_RANGE_FLAG`
+  ///
+  /// See also: [VImage#scRGB2CICP]
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg colour-primaries [VipsOption.Enum] [VipsCICPColourPrimaries] CICP colour primaries (H.273 Table 2)
+  /// @optionalArg transfer-characteristics [VipsOption.Enum] [VipsCICPTransferCharacteristics] CICP transfer characteristics (H.273 Table 3)
+  /// @optionalArg matrix-coefficients [VipsOption.Enum] [VipsCICPMatrixCoefficients] CICP matrix coefficients (H.273 Table 4)
+  public VImage CICP2scRGB(VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var outOption = VipsOption.Image("out");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(outOption);
+    VipsInvoker.invokeOperation(arena, "CICP2scRGB", callArgs);
+    return outOption.valueOrThrow();
+  }
+
   /// Turn LCh to CMC.
+  ///
+  /// This operation will clip out of range values and should not be used
+  /// for HDR images.
   ///
   /// See also: [VImage#LCh2CMC]
   /// @param args Array of VipsOption to apply to this operation
@@ -339,6 +373,19 @@ public final class VImage {
     callArgs.add(inOption);
     callArgs.add(outOption);
     VipsInvoker.invokeOperation(arena, "Oklch2Oklab", callArgs);
+    return outOption.valueOrThrow();
+  }
+
+  /// Transform a UHDR image (three band sRGB with an attached gainmap) to
+  /// scRGB.
+  /// @param args Array of VipsOption to apply to this operation
+  public VImage UHDR2scRGB(VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var outOption = VipsOption.Image("out");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(outOption);
+    VipsInvoker.invokeOperation(arena, "UHDR2scRGB", callArgs);
     return outOption.valueOrThrow();
   }
 
@@ -1751,14 +1798,34 @@ public final class VImage {
   /// ARW, CR2, CR3, CRW, DNG, NEF, NRW, ORF, PEF, RAF, RAW, RW2, SRW, X3F, and
   /// many others.
   ///
-  /// The loader applies demosaicing and basic processing to produce an RGB or
-  /// grayscale image suitable for further processing. It attaches XMP and ICC
-  /// metadata, if present.
+  /// Images are demosaiced and loaded as 16-bit unsigned linear values with
+  /// Rec.2020 primaries.
   ///
+  /// Set `half_size` to disable demosaicing and load at half size.
+  ///
+  /// Set `auto_brightness` to get libraw to search for the brightest point in the
+  /// image and scale to that. By default, this operation loads images with the
+  /// full sensor range exposed.
+  ///
+  /// Use `bitdepth` to set the bitdepth to load at. The default is 16, the full
+  /// sensor values.
+  ///
+  /// The operation sets CICP metadata and attaches an ICC profile. Use
+  /// [VImage#CICP2scRGB] or [VImage#iccImport] to get a
+  /// colorimetric image.
+  ///
+  /// The loader will search for embedded, JPEG-encoded thumbnail and preview
+  /// images, attaching them as `jpeg-thumbnail-data` and `jpeg-preview-data`.
+  /// Set `half_size` to decode at half-size. This can be much faster, though of
+  /// course the image is smaller.
+  ///
+  /// See also: [VImage#CICP2scRGB], [VImage#iccImport]
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param filename Filename to load from
   /// @param args Array of VipsOption to apply to this operation
-  /// @optionalArg bitdepth [VipsOption.Int] Number of bits per pixel
+  /// @optionalArg bitdepth [VipsOption.Int] Number of bits to decode to
+  /// @optionalArg half-size [VipsOption.Boolean] Decode image at half size
+  /// @optionalArg auto-brightness [VipsOption.Boolean] Applies histogram based auto-brightness
   /// @optionalArg flags [VipsOption.Int] Flags for this file
   /// @optionalArg memory [VipsOption.Boolean] Force open via memory
   /// @optionalArg access [VipsOption.Enum] [VipsAccess] Required access pattern for this file
@@ -1784,7 +1851,9 @@ public final class VImage {
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param buffer Buffer to load from
   /// @param args Array of VipsOption to apply to this operation
-  /// @optionalArg bitdepth [VipsOption.Int] Number of bits per pixel
+  /// @optionalArg bitdepth [VipsOption.Int] Number of bits to decode to
+  /// @optionalArg half-size [VipsOption.Boolean] Decode image at half size
+  /// @optionalArg auto-brightness [VipsOption.Boolean] Applies histogram based auto-brightness
   /// @optionalArg flags [VipsOption.Int] Flags for this file
   /// @optionalArg memory [VipsOption.Boolean] Force open via memory
   /// @optionalArg access [VipsOption.Enum] [VipsAccess] Required access pattern for this file
@@ -1810,7 +1879,9 @@ public final class VImage {
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param source Source to load from
   /// @param args Array of VipsOption to apply to this operation
-  /// @optionalArg bitdepth [VipsOption.Int] Number of bits per pixel
+  /// @optionalArg bitdepth [VipsOption.Int] Number of bits to decode to
+  /// @optionalArg half-size [VipsOption.Boolean] Decode image at half size
+  /// @optionalArg auto-brightness [VipsOption.Boolean] Applies histogram based auto-brightness
   /// @optionalArg flags [VipsOption.Int] Flags for this file
   /// @optionalArg memory [VipsOption.Boolean] Force open via memory
   /// @optionalArg access [VipsOption.Enum] [VipsAccess] Required access pattern for this file
@@ -2000,6 +2071,18 @@ public final class VImage {
   /// Draws a 1-pixel-wide line on an image.
   ///
   /// `ink` is an array of double containing values to draw.
+  ///
+  /// Set `draw_point` to set a custom point draw function. You can use this to
+  /// draw thick lines, for example. The custom draw function should be a C
+  /// function of type:
+  ///
+  /// ```C
+  /// typedef void (*VipsDrawPoint)(VipsImage *image, VipsPel *pixel_ink,
+  ///     int x, int y, void *client);
+  /// ````
+  ///
+  /// `pixel_ink` is the `ink` parameter to this operation converted to an image
+  /// pixel value.
   ///
   /// See also: `Image.draw_line1`, [VImage#drawCircle], [VImage#drawMask]
   /// @param ink Color for pixels
@@ -2205,7 +2288,7 @@ public final class VImage {
 
   /// As [VImage#dzsave], but save to a memory buffer.
   ///
-  /// Output is always in a zip container. Use `basename` to set the name of the
+  /// Output is always in a zip container. Use `imagename` to set the name of the
   /// directory that the zip will create when unzipped.
   ///
   /// The address of the buffer is returned in `buf`, the length of the buffer in
@@ -3324,6 +3407,8 @@ public final class VImage {
   /// Use `tune` to pass a set of tuning parameters to the encoder, see the
   /// libheif documentation.
   ///
+  /// Use `options` to pass comma-separated key=value pairs to the encoder.
+  ///
   /// See also: `Image.write_to_file`, [VImage#heifload]
   /// @param filename Filename to save to
   /// @param args Array of VipsOption to apply to this operation
@@ -3336,6 +3421,7 @@ public final class VImage {
   /// @optionalArg speed [VipsOption.Int] CPU effort
   /// @optionalArg encoder [VipsOption.Enum] [VipsForeignHeifEncoder] Select encoder to use
   /// @optionalArg tune [VipsOption.String] Tuning parameters
+  /// @optionalArg options [VipsOption.String] Encoder-specific options
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -3367,6 +3453,7 @@ public final class VImage {
   /// @optionalArg speed [VipsOption.Int] CPU effort
   /// @optionalArg encoder [VipsOption.Enum] [VipsForeignHeifEncoder] Select encoder to use
   /// @optionalArg tune [VipsOption.String] Tuning parameters
+  /// @optionalArg options [VipsOption.String] Encoder-specific options
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -3396,6 +3483,7 @@ public final class VImage {
   /// @optionalArg speed [VipsOption.Int] CPU effort
   /// @optionalArg encoder [VipsOption.Enum] [VipsForeignHeifEncoder] Select encoder to use
   /// @optionalArg tune [VipsOption.String] Tuning parameters
+  /// @optionalArg options [VipsOption.String] Encoder-specific options
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -4392,17 +4480,17 @@ public final class VImage {
   /// If `quant_table` is set and the version of libjpeg supports it
   /// (e.g. mozjpeg >= 3.0) it selects the quantization table to use:
   ///
-  /// - 0 — Tables from JPEG Annex K (vips and libjpeg default)
-  /// - 1 — Flat table
-  /// - 2 — Table tuned for MSSIM on Kodak image set
-  /// - 3 — Table from ImageMagick by N. Robidoux (current mozjpeg default)
-  /// - 4 — Table tuned for PSNR-HVS-M on Kodak image set
-  /// - 5 — Table from Relevance of Human Vision to JPEG-DCT Compression (1992)
-  /// - 6 — Table from DCTune Perceptual Optimization of Compressed Dental
+  /// - 0 - Tables from JPEG Annex K (vips and libjpeg default)
+  /// - 1 - Flat table
+  /// - 2 - Table tuned for MSSIM on Kodak image set
+  /// - 3 - Table from ImageMagick by N. Robidoux (current mozjpeg default)
+  /// - 4 - Table tuned for PSNR-HVS-M on Kodak image set
+  /// - 5 - Table from Relevance of Human Vision to JPEG-DCT Compression (1992)
+  /// - 6 - Table from DCTune Perceptual Optimization of Compressed Dental
   ///   X-Rays (1997)
-  /// - 7 — Table from A Visual Detection Model for DCT Coefficient
+  /// - 7 - Table from A Visual Detection Model for DCT Coefficient
   ///   Quantization (1993)
-  /// - 8 — Table from An Improved Detection Model for DCT Coefficient
+  /// - 8 - Table from An Improved Detection Model for DCT Coefficient
   ///   Quantization (1993)
   ///
   /// Quantization table 0 is the default in vips and libjpeg(-turbo), but it
@@ -4650,6 +4738,8 @@ public final class VImage {
   ///
   /// Set `lossless` to enable lossless compression.
   ///
+  /// Set `interlace` or `progressive` to enable progressive encoding.
+  ///
   /// @param filename Filename to save to
   /// @param args Array of VipsOption to apply to this operation
   /// @optionalArg tier [VipsOption.Int] Decode speed tier
@@ -4658,6 +4748,8 @@ public final class VImage {
   /// @optionalArg lossless [VipsOption.Boolean] Enable lossless compression
   /// @optionalArg Q [VipsOption.Int] Quality factor
   /// @optionalArg bitdepth [VipsOption.Int] Bit depth
+  /// @optionalArg interlace [VipsOption.Boolean] Enable progressive (interlaced) encoding
+  /// @optionalArg progressive [VipsOption.Boolean] Enable progressive encoding
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -4682,6 +4774,8 @@ public final class VImage {
   /// @optionalArg lossless [VipsOption.Boolean] Enable lossless compression
   /// @optionalArg Q [VipsOption.Int] Quality factor
   /// @optionalArg bitdepth [VipsOption.Int] Bit depth
+  /// @optionalArg interlace [VipsOption.Boolean] Enable progressive (interlaced) encoding
+  /// @optionalArg progressive [VipsOption.Boolean] Enable progressive encoding
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -4708,6 +4802,8 @@ public final class VImage {
   /// @optionalArg lossless [VipsOption.Boolean] Enable lossless compression
   /// @optionalArg Q [VipsOption.Int] Quality factor
   /// @optionalArg bitdepth [VipsOption.Int] Bit depth
+  /// @optionalArg interlace [VipsOption.Boolean] Enable progressive (interlaced) encoding
+  /// @optionalArg progressive [VipsOption.Boolean] Enable progressive encoding
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -6546,8 +6642,8 @@ public final class VImage {
     return outOption.valueOrThrow();
   }
 
-  /// [VImage#percent] returns (through the `threshold` parameter) the threshold
-  /// below which there are `percent` values of `in`. For example:
+  /// [VImage#percent] returns (through the `threshold` parameter) the
+  /// threshold below which there are `percent` values of `in`. For example:
   ///
   /// ```bash
   /// $ vips percent k2.jpg 90
@@ -6571,6 +6667,35 @@ public final class VImage {
     callArgs.add(percentOption);
     callArgs.add(thresholdOption);
     VipsInvoker.invokeOperation(arena, "percent", callArgs);
+    return thresholdOption.valueOrThrow();
+  }
+
+  /// Optional arguments:
+  ///
+  /// * `max`: histogram upper bound in input unit (default 49.26, the PQ peak)
+  ///
+  /// Computes BT.709 luminance over `in`, builds a luminance histogram,
+  /// and returns the value at the requested percentile in `threshold`.
+  ///
+  /// The histogram is in the same unit as the input and covers `[0, max]`.
+  /// For example, multiply by 203 to get nits for an scRGB HDR input.
+  ///
+  /// The input must be a 3-band (or more) float image. Extra bands beyond
+  /// the first three are ignored.
+  ///
+  /// See also: [VImage#percent]
+  /// @param percent Percentile (0-100) of luminance to return
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg max [VipsOption.Double] Histogram upper bound in input unit; values above clamp to the top bin
+  public double percentLum(double percent, VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var percentOption = VipsOption.Double("percent", percent);
+    var thresholdOption = VipsOption.Double("threshold");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(percentOption);
+    callArgs.add(thresholdOption);
+    VipsInvoker.invokeOperation(arena, "percent_lum", callArgs);
     return thresholdOption.valueOrThrow();
   }
 
@@ -6637,10 +6762,18 @@ public final class VImage {
   /// block some denial of service attacks. Set `unlimited` to disable these
   /// limits.
   ///
+  /// Use `page` to set the first page (frame) to load, and `n` to set the number
+  /// of pages to load. Set `n` to -1 to load all pages from `page` onwards. By
+  /// default, only the first page is loaded.
+  ///
+  /// For animated PNGs (APNG), pages are stacked vertically in the output image.
+  ///
   /// See also: `Image.new_from_file`
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param filename Filename to load from
   /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg page [VipsOption.Int] First page to load
+  /// @optionalArg n [VipsOption.Int] Number of pages to load, -1 for all
   /// @optionalArg unlimited [VipsOption.Boolean] Remove all denial of service limits
   /// @optionalArg flags [VipsOption.Int] Flags for this file
   /// @optionalArg memory [VipsOption.Boolean] Force open via memory
@@ -6669,6 +6802,8 @@ public final class VImage {
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param buffer Buffer to load from
   /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg page [VipsOption.Int] First page to load
+  /// @optionalArg n [VipsOption.Int] Number of pages to load, -1 for all
   /// @optionalArg unlimited [VipsOption.Boolean] Remove all denial of service limits
   /// @optionalArg flags [VipsOption.Int] Flags for this file
   /// @optionalArg memory [VipsOption.Boolean] Force open via memory
@@ -6695,6 +6830,8 @@ public final class VImage {
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param source Source to load from
   /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg page [VipsOption.Int] First page to load
+  /// @optionalArg n [VipsOption.Int] Number of pages to load, -1 for all
   /// @optionalArg unlimited [VipsOption.Boolean] Remove all denial of service limits
   /// @optionalArg flags [VipsOption.Int] Flags for this file
   /// @optionalArg memory [VipsOption.Boolean] Force open via memory
@@ -6744,6 +6881,11 @@ public final class VImage {
   ///
   /// XMP metadata is written to the XMP chunk. PNG comments are written to
   /// separate text chunks.
+  ///
+  /// If the image has a page height set (so it is a stack of frames, perhaps
+  /// from an animated GIF or WebP load), an animated PNG (APNG) is written,
+  /// using the "delay" and "loop" metadata for frame timing. This needs
+  /// libvips to be compiled with an APNG-capable libpng.
   ///
   /// See also: `Image.new_from_file`
   /// @param filename Filename to save to
@@ -6989,15 +7131,20 @@ public final class VImage {
   /// [VipsBandFormat#FORMAT_FLOAT] unless the input format is
   /// [VipsBandFormat#FORMAT_DOUBLE], in which case the output is double as well.
   ///
+  /// Set `uchar` to generate [VipsBandFormat#FORMAT_UCHAR] output if the input is
+  /// also [VipsBandFormat#FORMAT_UCHAR]. See the same option in
+  /// [VImage#unpremultiply].
+  ///
   /// `max_alpha` has the default value 255, or 65535 for images tagged as
   /// [VipsInterpretation#INTERPRETATION_RGB16] or [VipsInterpretation#INTERPRETATION_GREY16], and
-  /// 1.0 for images tagged as [VipsInterpretation#INTERPRETATION_scRGB].
+  /// 1.0 for images tagged as [VImage#INTERPRETATION_scRGB].
   ///
   /// Non-complex images only.
   ///
-  /// See also: [VImage#unpremultiply], [VImage#flatten]
+  /// See also: [VImage#unpremultiply], [VipsInterpretation#flatten]
   /// @param args Array of VipsOption to apply to this operation
   /// @optionalArg max-alpha [VipsOption.Double] Maximum value of alpha channel
+  /// @optionalArg uchar [VipsOption.Boolean] Output should be uchar
   public VImage premultiply(VipsOption... args) throws VipsError {
     var inOption = VipsOption.Image("in", this);
     var outOption = VipsOption.Image("out");
@@ -7048,10 +7195,14 @@ public final class VImage {
   /// of every row of pixels, and the sum of every column of pixels. The output
   /// format is uint, int or double, depending on the input format.
   ///
+  /// Normally, pixels are summed, but you can use `combine` to set other combine
+  /// modes.
+  ///
   /// Non-complex images only.
   ///
   /// See also: [VImage#histFind], [VImage#profile]
   /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg combine [VipsOption.Enum] [VipsCombine] Combine values with this
   public ProjectOutput project(VipsOption... args) throws VipsError {
     var inOption = VipsOption.Image("in", this);
     var columnsOption = VipsOption.Image("columns");
@@ -7062,6 +7213,141 @@ public final class VImage {
     callArgs.add(rowsOption);
     VipsInvoker.invokeOperation(arena, "project", callArgs);
     return new ProjectOutput(columnsOption.valueOrThrow(), rowsOption.valueOrThrow());
+  }
+
+  /// Read a QOI image. Images are RGB or RGBA, 8 bits.
+  ///
+  /// See also: `Image.new_from_file`
+  /// @param arena The arena that bounds resulting memory allocations during this operation
+  /// @param filename Filename to load from
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg flags [VipsOption.Int] Flags for this file
+  /// @optionalArg memory [VipsOption.Boolean] Force open via memory
+  /// @optionalArg access [VipsOption.Enum] [VipsAccess] Required access pattern for this file
+  /// @optionalArg fail-on [VipsOption.Enum] [VipsFailOn] Error level to fail on
+  /// @optionalArg revalidate [VipsOption.Boolean] Don't use a cached result for this operation
+  /// @optionalArg sequential [VipsOption.Boolean] Sequential read only
+  /// @optionalArg fail [VipsOption.Boolean] Fail on first warning
+  /// @optionalArg disc [VipsOption.Boolean] Open to disc
+  public static VImage qoiload(Arena arena, String filename, VipsOption... args) throws VipsError {
+    var filenameOption = VipsOption.String("filename", filename);
+    var outOption = VipsOption.Image("out");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(filenameOption);
+    callArgs.add(outOption);
+    VipsInvoker.invokeOperation(arena, "qoiload", callArgs);
+    return outOption.valueOrThrow();
+  }
+
+  /// Exactly as [VImage#qoiload], but read from a memory source.
+  ///
+  /// See also: [VImage#qoiload]
+  /// @param arena The arena that bounds resulting memory allocations during this operation
+  /// @param buffer Buffer to load from
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg flags [VipsOption.Int] Flags for this file
+  /// @optionalArg memory [VipsOption.Boolean] Force open via memory
+  /// @optionalArg access [VipsOption.Enum] [VipsAccess] Required access pattern for this file
+  /// @optionalArg fail-on [VipsOption.Enum] [VipsFailOn] Error level to fail on
+  /// @optionalArg revalidate [VipsOption.Boolean] Don't use a cached result for this operation
+  /// @optionalArg sequential [VipsOption.Boolean] Sequential read only
+  /// @optionalArg fail [VipsOption.Boolean] Fail on first warning
+  /// @optionalArg disc [VipsOption.Boolean] Open to disc
+  public static VImage qoiloadBuffer(Arena arena, VBlob buffer, VipsOption... args) throws
+      VipsError {
+    var bufferOption = VipsOption.Blob("buffer", buffer);
+    var outOption = VipsOption.Image("out");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(bufferOption);
+    callArgs.add(outOption);
+    VipsInvoker.invokeOperation(arena, "qoiload_buffer", callArgs);
+    return outOption.valueOrThrow();
+  }
+
+  /// Exactly as [VImage#qoiload], but read from a source.
+  ///
+  /// See also: [VImage#qoiload]
+  /// @param arena The arena that bounds resulting memory allocations during this operation
+  /// @param source Source to load from
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg flags [VipsOption.Int] Flags for this file
+  /// @optionalArg memory [VipsOption.Boolean] Force open via memory
+  /// @optionalArg access [VipsOption.Enum] [VipsAccess] Required access pattern for this file
+  /// @optionalArg fail-on [VipsOption.Enum] [VipsFailOn] Error level to fail on
+  /// @optionalArg revalidate [VipsOption.Boolean] Don't use a cached result for this operation
+  /// @optionalArg sequential [VipsOption.Boolean] Sequential read only
+  /// @optionalArg fail [VipsOption.Boolean] Fail on first warning
+  /// @optionalArg disc [VipsOption.Boolean] Open to disc
+  public static VImage qoiloadSource(Arena arena, VSource source, VipsOption... args) throws
+      VipsError {
+    var sourceOption = VipsOption.Source("source", source);
+    var outOption = VipsOption.Image("out");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(sourceOption);
+    callArgs.add(outOption);
+    VipsInvoker.invokeOperation(arena, "qoiload_source", callArgs);
+    return outOption.valueOrThrow();
+  }
+
+  /// Write to a file as QOI. Images are saved as 8-bit RGB or RGBA.
+  ///
+  /// See also: [VImage#qoiload], `Image.write_to_file`
+  /// @param filename Filename to save to
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg keep [VipsOption.Int] Which metadata to retain
+  /// @optionalArg background [VipsOption.ArrayDouble] Background value
+  /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
+  /// @optionalArg profile [VipsOption.String] Filename of ICC profile to embed
+  /// @optionalArg strip [VipsOption.Boolean] Strip all metadata from image
+  public void qoisave(String filename, VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var filenameOption = VipsOption.String("filename", filename);
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(filenameOption);
+    VipsInvoker.invokeOperation(arena, "qoisave", callArgs);
+  }
+
+  /// As [VImage#qoisave], but save to a memory buffer.
+  ///
+  /// The address of the buffer is returned in `buf`, the length of the buffer in
+  /// `len`. You are responsible for freeing the buffer with `GLib.free`
+  /// when you are done with it.
+  ///
+  /// See also: [VImage#qoisave]
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg keep [VipsOption.Int] Which metadata to retain
+  /// @optionalArg background [VipsOption.ArrayDouble] Background value
+  /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
+  /// @optionalArg profile [VipsOption.String] Filename of ICC profile to embed
+  /// @optionalArg strip [VipsOption.Boolean] Strip all metadata from image
+  public VBlob qoisaveBuffer(VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var bufferOption = VipsOption.Blob("buffer");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(bufferOption);
+    VipsInvoker.invokeOperation(arena, "qoisave_buffer", callArgs);
+    return bufferOption.valueOrThrow();
+  }
+
+  /// As [VImage#qoisave], but save to a target.
+  ///
+  /// See also: [VImage#qoisave]
+  /// @param target Target to save to
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg keep [VipsOption.Int] Which metadata to retain
+  /// @optionalArg background [VipsOption.ArrayDouble] Background value
+  /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
+  /// @optionalArg profile [VipsOption.String] Filename of ICC profile to embed
+  /// @optionalArg strip [VipsOption.Boolean] Strip all metadata from image
+  public void qoisaveTarget(VTarget target, VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var targetOption = VipsOption.Target("target", target);
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(targetOption);
+    VipsInvoker.invokeOperation(arena, "qoisave_target", callArgs);
   }
 
   /// Transform an image with a 0, 1, 2, or 3rd order polynomial.
@@ -7948,6 +8234,42 @@ public final class VImage {
     return outOption.valueOrThrow();
   }
 
+  /// Transform an scRGB image to CICP signal. If present, the target colour
+  /// encoding is set by the CICP tags on `in`. These can be overridden with those
+  /// specified via the optional CICP arguments.
+  ///
+  /// PQ and HLG take 1.0 as BT.2408 reference white (203 nits).
+  ///
+  /// Currently only `matrix_coefficients` %VIPS_CICP_MATRIX_RGB and
+  /// full-range output is supported.
+  ///
+  /// The target CICP encoding is written to `out` as the following tags:
+  /// - `META_CICP_COLOUR_PRIMARIES`
+  /// - `META_CICP_TRANSFER_CHARACTERISTICS`
+  /// - `META_CICP_MATRIX_COEFFICIENTS`
+  /// - `META_CICP_FULL_RANGE_FLAG`
+  ///
+  /// If luminance has changed (such as from clipping), you may also recalculate or
+  /// remove the following tags, as they might no longer be accurate:
+  /// - `META_CLLI_MAX_CONTENT_LIGHT_LEVEL`
+  /// - `META_CLLI_MAX_FRAME_AVERAGE_LIGHT_LEVEL`
+  ///
+  /// See also: [VImage#CICP2scRGB], [VImage#scRGB2sRGB]
+  /// @param args Array of VipsOption to apply to this operation
+  /// @optionalArg colour-primaries [VipsOption.Enum] [VipsCICPColourPrimaries] CICP colour primaries (H.273 Table 2)
+  /// @optionalArg transfer-characteristics [VipsOption.Enum] [VipsCICPTransferCharacteristics] CICP transfer characteristics (H.273 Table 3)
+  /// @optionalArg matrix-coefficients [VipsOption.Enum] [VipsCICPMatrixCoefficients] CICP matrix coefficients (H.273 Table 4)
+  /// @optionalArg depth [VipsOption.Int] Output device space depth in bits
+  public VImage scRGB2CICP(VipsOption... args) throws VipsError {
+    var inOption = VipsOption.Image("in", this);
+    var outOption = VipsOption.Image("out");
+    var callArgs = new ArrayList<>(Arrays.asList(args));
+    callArgs.add(inOption);
+    callArgs.add(outOption);
+    VipsInvoker.invokeOperation(arena, "scRGB2CICP", callArgs);
+    return outOption.valueOrThrow();
+  }
+
   /// Turn XYZ to scRGB.
   /// @param args Array of VipsOption to apply to this operation
   public VImage scRGB2XYZ(VipsOption... args) throws VipsError {
@@ -8334,6 +8656,8 @@ public final class VImage {
   /// @optionalArg attention-x [VipsOption.Int] Horizontal position of attention centre
   /// @optionalArg attention-y [VipsOption.Int] Vertical position of attention centre
   /// @optionalArg interesting [VipsOption.Enum] [VipsInteresting] How to measure interestingness
+  /// @optionalArg interesting-x [VipsOption.Int] Horizontal position of the specific point of interest
+  /// @optionalArg interesting-y [VipsOption.Int] Vertical position of the specific point of interest
   /// @optionalArg premultiplied [VipsOption.Boolean] Input image already has premultiplied alpha
   public VImage smartcrop(int width, int height, VipsOption... args) throws VipsError {
     var inputOption = VipsOption.Image("input", this);
@@ -8479,13 +8803,14 @@ public final class VImage {
   ///
   /// Try:
   ///
-  /// ```
-  /// vips stdif $VIPSHOME/pics/huysum.v fred.v 0.5 128 0.5 50 11 11
+  /// ```bash
+  /// $ vips stdif $VIPSHOME/pics/huysum.v fred.v 0.5 128 0.5 50 11 11
   /// ```
   ///
-  /// The operation works on one-band uchar images only, and writes a one-band
-  /// uchar image as its result. The output image has the same size as the
-  /// input.
+  /// It works for uchar images only, with any number of bands.
+  /// The input is expanded by copying edge pixels before performing the
+  /// operation so that the output image has the same size as the input.
+  /// Edge pixels in the output image are therefore only approximate.
   ///
   /// See also: [VImage#histLocal]
   /// @param width Window width in pixels
@@ -8635,13 +8960,14 @@ public final class VImage {
 
   /// Render a SVG file into a VIPS image.
   ///
-  /// Rendering uses the librsvg library and should be fast.
+  /// Use `dpi` to set the rendering resolution (default 72). Rendering resolution
+  /// affects the number of output pixels if the SVG `viewBox` has dimensions
+  /// specified in physical units, like mm. If the SVG has `viewBox` dimensions
+  /// in pixels, then `dpi` will only change the output resolution metadata
+  /// (the xres / yres fields).
   ///
-  /// Use `dpi` to set the rendering resolution. The default is 72. Additionally,
-  /// you can scale by setting `scale`. If you set both, they combine.
-  ///
-  /// This function only reads the image header and does not render any pixel
-  /// data. Rendering occurs when pixels are accessed.
+  /// Use `scale` to scale the number of output pixels. This does not affect the
+  /// output resolution metadata.
   ///
   /// SVGs larger than 10MB are normally blocked for security. Set `unlimited` to
   /// allow SVGs of any size.
@@ -8862,7 +9188,9 @@ public final class VImage {
   ///
   /// If you set `crop`, then the output image will fill the whole of the `width` x
   /// `height` rectangle, with any excess cropped away. See [VImage#smartcrop] for
-  /// details on the cropping strategy.
+  /// details on the cropping strategy. To use a specific point of interest for
+  /// cropping use [VipsInteresting#INTERESTING_SPECIFIC] and set `interesting_x` and
+  /// `interesting_y`.
   ///
   /// Normally the operation will upsize or downsize as required to fit the image
   /// inside or outside the target size. If `size` is set to [VipsSize#SIZE_UP],
@@ -8885,7 +9213,11 @@ public final class VImage {
   /// will be transformed to the target colourspace before writing to the
   /// output. You can also give an `input_profile` which will be used if the
   /// input image has no ICC profile, or if the profile embedded in the
-  /// input image is broken.
+  /// input image is broken, or if the input has a valid CICP record.
+  ///
+  /// A CICP record describes the encoding, so it is what `linear` linearises
+  /// through. Such images are returned in the encoding and bit depth they arrived
+  /// in, unless `output_profile` asks for something else.
   ///
   /// Use `intent` to set the rendering intent for any ICC transform. The default
   /// is [VipsIntent#INTENT_RELATIVE].
@@ -8902,6 +9234,8 @@ public final class VImage {
   /// @optionalArg size [VipsOption.Enum] [VipsSize] Only upsize, only downsize, or both
   /// @optionalArg no-rotate [VipsOption.Boolean] Don't use orientation tags to rotate image upright
   /// @optionalArg crop [VipsOption.Enum] [VipsInteresting] Reduce to fill target rectangle, then crop
+  /// @optionalArg interesting-x [VipsOption.Int] Horizontal position of the specific point of interest for cropping
+  /// @optionalArg interesting-y [VipsOption.Int] Vertical position of the specific point of interest for cropping
   /// @optionalArg linear [VipsOption.Boolean] Reduce in linear light
   /// @optionalArg input-profile [VipsOption.String] Fallback input profile
   /// @optionalArg output-profile [VipsOption.String] Fallback output profile
@@ -8938,6 +9272,8 @@ public final class VImage {
   /// @optionalArg size [VipsOption.Enum] [VipsSize] Only upsize, only downsize, or both
   /// @optionalArg no-rotate [VipsOption.Boolean] Don't use orientation tags to rotate image upright
   /// @optionalArg crop [VipsOption.Enum] [VipsInteresting] Reduce to fill target rectangle, then crop
+  /// @optionalArg interesting-x [VipsOption.Int] Horizontal position of the specific point of interest for cropping
+  /// @optionalArg interesting-y [VipsOption.Int] Vertical position of the specific point of interest for cropping
   /// @optionalArg linear [VipsOption.Boolean] Reduce in linear light
   /// @optionalArg input-profile [VipsOption.String] Fallback input profile
   /// @optionalArg output-profile [VipsOption.String] Fallback output profile
@@ -8973,6 +9309,8 @@ public final class VImage {
   /// @optionalArg size [VipsOption.Enum] [VipsSize] Only upsize, only downsize, or both
   /// @optionalArg no-rotate [VipsOption.Boolean] Don't use orientation tags to rotate image upright
   /// @optionalArg crop [VipsOption.Enum] [VipsInteresting] Reduce to fill target rectangle, then crop
+  /// @optionalArg interesting-x [VipsOption.Int] Horizontal position of the specific point of interest for cropping
+  /// @optionalArg interesting-y [VipsOption.Int] Vertical position of the specific point of interest for cropping
   /// @optionalArg linear [VipsOption.Boolean] Reduce in linear light
   /// @optionalArg input-profile [VipsOption.String] Fallback input profile
   /// @optionalArg output-profile [VipsOption.String] Fallback output profile
@@ -9009,6 +9347,8 @@ public final class VImage {
   /// @optionalArg size [VipsOption.Enum] [VipsSize] Only upsize, only downsize, or both
   /// @optionalArg no-rotate [VipsOption.Boolean] Don't use orientation tags to rotate image upright
   /// @optionalArg crop [VipsOption.Enum] [VipsInteresting] Reduce to fill target rectangle, then crop
+  /// @optionalArg interesting-x [VipsOption.Int] Horizontal position of the specific point of interest for cropping
+  /// @optionalArg interesting-y [VipsOption.Int] Vertical position of the specific point of interest for cropping
   /// @optionalArg linear [VipsOption.Boolean] Reduce in linear light
   /// @optionalArg input-profile [VipsOption.String] Fallback input profile
   /// @optionalArg output-profile [VipsOption.String] Fallback output profile
@@ -9478,26 +9818,13 @@ public final class VImage {
     return outOption.valueOrThrow();
   }
 
-  /// Transform a uhdr image (three band sRGB with an attached gainmap) to
-  /// scRGB.
-  /// @param args Array of VipsOption to apply to this operation
-  public VImage uhdr2scRGB(VipsOption... args) throws VipsError {
-    var inOption = VipsOption.Image("in", this);
-    var outOption = VipsOption.Image("out");
-    var callArgs = new ArrayList<>(Arrays.asList(args));
-    callArgs.add(inOption);
-    callArgs.add(outOption);
-    VipsInvoker.invokeOperation(arena, "uhdr2scRGB", callArgs);
-    return outOption.valueOrThrow();
-  }
-
   /// Read an UltraHDR image.
   ///
   /// The UltraHDR image is decoded as a tone-mapped SDR base image
   /// plus a gainmap attached as image metadata.
   ///
   /// Either process the SDR image and update the gainmap if necessary, or use
-  /// [VImage#uhdr2scRGB] to convert the SDR + gainmap image to full scRGB
+  /// [VImage#UHDR2scRGB] to convert the SDR + gainmap image to full scRGB
   /// HDR.
   ///
   /// [VImage#uhdrsave] can write both scRGB HDR and SDR plus gainmap
@@ -9505,7 +9832,7 @@ public final class VImage {
   ///
   /// Set `shrink` to shrink the returned image by an integer factor during load.
   ///
-  /// See also: `Image.new_from_file`, [VImage#uhdr2scRGB]
+  /// See also: `Image.new_from_file`, [VImage#UHDR2scRGB]
   /// @param arena The arena that bounds resulting memory allocations during this operation
   /// @param filename Filename to load from
   /// @param args Array of VipsOption to apply to this operation
@@ -9595,6 +9922,16 @@ public final class VImage {
   /// @param args Array of VipsOption to apply to this operation
   /// @optionalArg Q [VipsOption.Int] Q factor
   /// @optionalArg gainmap-scale-factor [VipsOption.Int] The scale factor of base image to gainmap image
+  /// @optionalArg peak-brightness [VipsOption.Double] Target display peak brightness in nits
+  /// @optionalArg max-content-boost [VipsOption.Double] Maximum content boost for the gainmap
+  /// @optionalArg optimize-coding [VipsOption.Boolean] Compute optimal Huffman coding tables
+  /// @optionalArg interlace [VipsOption.Boolean] Generate an interlaced (progressive) jpeg
+  /// @optionalArg subsample-mode [VipsOption.Enum] [VipsForeignSubsample] Select chroma subsample operation mode
+  /// @optionalArg trellis-quant [VipsOption.Boolean] Apply trellis quantisation to each 8x8 block
+  /// @optionalArg overshoot-deringing [VipsOption.Boolean] Apply overshooting to samples with extreme values
+  /// @optionalArg optimize-scans [VipsOption.Boolean] Split spectrum of DCT coefficients into separate scans
+  /// @optionalArg quant-table [VipsOption.Int] Use predefined quantization table with given index
+  /// @optionalArg restart-interval [VipsOption.Int] Add restart markers every specified number of mcu
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -9615,6 +9952,16 @@ public final class VImage {
   /// @param args Array of VipsOption to apply to this operation
   /// @optionalArg Q [VipsOption.Int] Q factor
   /// @optionalArg gainmap-scale-factor [VipsOption.Int] The scale factor of base image to gainmap image
+  /// @optionalArg peak-brightness [VipsOption.Double] Target display peak brightness in nits
+  /// @optionalArg max-content-boost [VipsOption.Double] Maximum content boost for the gainmap
+  /// @optionalArg optimize-coding [VipsOption.Boolean] Compute optimal Huffman coding tables
+  /// @optionalArg interlace [VipsOption.Boolean] Generate an interlaced (progressive) jpeg
+  /// @optionalArg subsample-mode [VipsOption.Enum] [VipsForeignSubsample] Select chroma subsample operation mode
+  /// @optionalArg trellis-quant [VipsOption.Boolean] Apply trellis quantisation to each 8x8 block
+  /// @optionalArg overshoot-deringing [VipsOption.Boolean] Apply overshooting to samples with extreme values
+  /// @optionalArg optimize-scans [VipsOption.Boolean] Split spectrum of DCT coefficients into separate scans
+  /// @optionalArg quant-table [VipsOption.Int] Use predefined quantization table with given index
+  /// @optionalArg restart-interval [VipsOption.Int] Add restart markers every specified number of mcu
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -9637,6 +9984,16 @@ public final class VImage {
   /// @param args Array of VipsOption to apply to this operation
   /// @optionalArg Q [VipsOption.Int] Q factor
   /// @optionalArg gainmap-scale-factor [VipsOption.Int] The scale factor of base image to gainmap image
+  /// @optionalArg peak-brightness [VipsOption.Double] Target display peak brightness in nits
+  /// @optionalArg max-content-boost [VipsOption.Double] Maximum content boost for the gainmap
+  /// @optionalArg optimize-coding [VipsOption.Boolean] Compute optimal Huffman coding tables
+  /// @optionalArg interlace [VipsOption.Boolean] Generate an interlaced (progressive) jpeg
+  /// @optionalArg subsample-mode [VipsOption.Enum] [VipsForeignSubsample] Select chroma subsample operation mode
+  /// @optionalArg trellis-quant [VipsOption.Boolean] Apply trellis quantisation to each 8x8 block
+  /// @optionalArg overshoot-deringing [VipsOption.Boolean] Apply overshooting to samples with extreme values
+  /// @optionalArg optimize-scans [VipsOption.Boolean] Split spectrum of DCT coefficients into separate scans
+  /// @optionalArg quant-table [VipsOption.Int] Use predefined quantization table with given index
+  /// @optionalArg restart-interval [VipsOption.Int] Add restart markers every specified number of mcu
   /// @optionalArg keep [VipsOption.Int] Which metadata to retain
   /// @optionalArg background [VipsOption.ArrayDouble] Background value
   /// @optionalArg page-height [VipsOption.Int] Set page height for multipage save
@@ -9672,6 +10029,11 @@ public final class VImage {
   /// The result is [VipsBandFormat#FORMAT_FLOAT] unless the input format is
   /// [VipsBandFormat#FORMAT_DOUBLE], in which case the output is double as well.
   ///
+  /// Set `uchar` to generate [VipsBandFormat#FORMAT_UCHAR] output if the input is
+  /// also [VipsBandFormat#FORMAT_UCHAR]. See the same option in
+  /// [VImage#premultiply]. This option only works if `alpha_band` is at the
+  /// default setting.
+  ///
   /// `max_alpha` has the default value 255, or 65535 for images tagged as
   /// [VipsInterpretation#INTERPRETATION_RGB16] or [VipsInterpretation#INTERPRETATION_GREY16], and
   /// 1.0 for images tagged as  [enum@Vips.Interpretation.scRGB.
@@ -9682,6 +10044,7 @@ public final class VImage {
   /// @param args Array of VipsOption to apply to this operation
   /// @optionalArg max-alpha [VipsOption.Double] Maximum value of alpha channel
   /// @optionalArg alpha-band [VipsOption.Int] Unpremultiply with this alpha
+  /// @optionalArg uchar [VipsOption.Boolean] Output should be uchar
   public VImage unpremultiply(VipsOption... args) throws VipsError {
     var inOption = VipsOption.Image("in", this);
     var outOption = VipsOption.Image("out");
@@ -9964,8 +10327,8 @@ public final class VImage {
   /// As [VImage#webpsave], but save to a memory buffer.
   ///
   /// The address of the buffer is returned in `buf`, the length of the buffer in
-  /// `len`. You are responsible for freeing the buffer with `GLib.free` when you
-  /// are done with it.
+  /// `len`. You are responsible for freeing the buffer with `GLib.free`
+  /// when you are done with it.
   ///
   /// See also: [VImage#webpsave]
   /// @param args Array of VipsOption to apply to this operation

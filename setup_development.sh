@@ -2,7 +2,7 @@
 set -eou pipefail
 
 # must match the commit the libvips submodule is pinned to
-LIBVIPS_VERSION="8.18.7"
+LIBVIPS_VERSION="8.19.0"
 
 echo "Fetching libvips submodule..."
 git submodule update --init libvips
