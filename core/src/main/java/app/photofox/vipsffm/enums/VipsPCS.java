@@ -6,8 +6,8 @@ import java.lang.Override;
 import java.lang.String;
 
 /// Pick a Profile Connection Space for [VImage#iccImport] and
-/// [VImage#iccExport]. LAB is usually best, XYZ can be more convenient in some
-/// cases.
+/// [VImage#iccExport]. LAB is usually best, XYZ can be more
+/// convenient in some cases.
 public enum VipsPCS implements VNamedEnum {
   /// use CIELAB D65 as the Profile Connection Space
   PCS_LAB("VIPS_PCS_LAB", "lab", 0),

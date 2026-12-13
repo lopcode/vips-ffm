@@ -93,6 +93,10 @@ loadScripts(document, 'script');</script>
 <li><a href="#BLEND_MODE_SOFT_LIGHT" tabindex="0">BLEND_MODE_SOFT_LIGHT</a></li>
 <li><a href="#BLEND_MODE_DIFFERENCE" tabindex="0">BLEND_MODE_DIFFERENCE</a></li>
 <li><a href="#BLEND_MODE_EXCLUSION" tabindex="0">BLEND_MODE_EXCLUSION</a></li>
+<li><a href="#BLEND_MODE_HUE" tabindex="0">BLEND_MODE_HUE</a></li>
+<li><a href="#BLEND_MODE_SATURATION" tabindex="0">BLEND_MODE_SATURATION</a></li>
+<li><a href="#BLEND_MODE_COLOUR" tabindex="0">BLEND_MODE_COLOUR</a></li>
+<li><a href="#BLEND_MODE_LUMINOSITY" tabindex="0">BLEND_MODE_LUMINOSITY</a></li>
 </ol>
 </li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
@@ -135,7 +139,6 @@ implements <a href="../VNamedEnum.html" title="interface in app.photofox.vipsffm
 for example.</p>
 <p>The Cairo docs have <a href="https://www.cairographics.org/operators">a nice explanation of all the blend
 modes</a>.</p>
-<p>The non-separable modes are not implemented.</p>
 </div>
 </div>
 </section>
@@ -173,49 +176,57 @@ modes</a>.</p>
 <div class="col-last even-row-color">
 <div class="block">where the second object is drawn, the first is removed</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_COLOUR_BURN" class="member-name-link">BLEND_MODE_COLOUR_BURN</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_COLOUR" class="member-name-link">BLEND_MODE_COLOUR</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">hue and saturation of the second, luminosity of the first</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_COLOUR_BURN" class="member-name-link">BLEND_MODE_COLOUR_BURN</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">darken first by a factor of second</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_COLOUR_DODGE" class="member-name-link">BLEND_MODE_COLOUR_DODGE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_COLOUR_DODGE" class="member-name-link">BLEND_MODE_COLOUR_DODGE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">brighten first by a factor second</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DARKEN" class="member-name-link">BLEND_MODE_DARKEN</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DARKEN" class="member-name-link">BLEND_MODE_DARKEN</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">the darker of each component</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DEST" class="member-name-link">BLEND_MODE_DEST</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DEST" class="member-name-link">BLEND_MODE_DEST</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">leaves the first object untouched, the second is discarded completely</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DEST_ATOP" class="member-name-link">BLEND_MODE_DEST_ATOP</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DEST_ATOP" class="member-name-link">BLEND_MODE_DEST_ATOP</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">like ATOP, but swaps the arguments</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DEST_IN" class="member-name-link">BLEND_MODE_DEST_IN</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DEST_IN" class="member-name-link">BLEND_MODE_DEST_IN</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">like IN, but swaps the arguments</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DEST_OUT" class="member-name-link">BLEND_MODE_DEST_OUT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DEST_OUT" class="member-name-link">BLEND_MODE_DEST_OUT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">like OUT, but swaps the arguments</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DEST_OVER" class="member-name-link">BLEND_MODE_DEST_OVER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DEST_OVER" class="member-name-link">BLEND_MODE_DEST_OVER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">like OVER, but swaps the arguments</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_DIFFERENCE" class="member-name-link">BLEND_MODE_DIFFERENCE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_DIFFERENCE" class="member-name-link">BLEND_MODE_DIFFERENCE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">difference of the two</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_EXCLUSION" class="member-name-link">BLEND_MODE_EXCLUSION</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_EXCLUSION" class="member-name-link">BLEND_MODE_EXCLUSION</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">somewhat like DIFFERENCE, but lower-contrast</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_HARD_LIGHT" class="member-name-link">BLEND_MODE_HARD_LIGHT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_HARD_LIGHT" class="member-name-link">BLEND_MODE_HARD_LIGHT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">multiply or screen, depending on lightness</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_HUE" class="member-name-link">BLEND_MODE_HUE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">hue of the second, saturation and luminosity of the first</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#BLEND_MODE_IN" class="member-name-link">BLEND_MODE_IN</a></code></div>
 <div class="col-last even-row-color">
@@ -225,25 +236,33 @@ modes</a>.</p>
 <div class="col-last odd-row-color">
 <div class="block">the lighter of each component</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_MULTIPLY" class="member-name-link">BLEND_MODE_MULTIPLY</a></code></div>
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_LUMINOSITY" class="member-name-link">BLEND_MODE_LUMINOSITY</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">luminosity of the second, hue and saturation of the first</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_MULTIPLY" class="member-name-link">BLEND_MODE_MULTIPLY</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">at least as dark as the darker of the two inputs</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_OUT" class="member-name-link">BLEND_MODE_OUT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_OUT" class="member-name-link">BLEND_MODE_OUT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">the second is drawn only where the first isn't</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_OVER" class="member-name-link">BLEND_MODE_OVER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_OVER" class="member-name-link">BLEND_MODE_OVER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">the image shows what you would expect if you held two semi-transparent slides on top of each other</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_OVERLAY" class="member-name-link">BLEND_MODE_OVERLAY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_OVERLAY" class="member-name-link">BLEND_MODE_OVERLAY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">multiplies or screens colors, depending on the lightness</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#BLEND_MODE_SATURATE" class="member-name-link">BLEND_MODE_SATURATE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#BLEND_MODE_SATURATE" class="member-name-link">BLEND_MODE_SATURATE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">a bit like the darker of the two</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#BLEND_MODE_SATURATION" class="member-name-link">BLEND_MODE_SATURATION</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">saturation of the second, hue and luminosity of the first</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#BLEND_MODE_SCREEN" class="member-name-link">BLEND_MODE_SCREEN</a></code></div>
 <div class="col-last odd-row-color">
@@ -552,6 +571,42 @@ the order they are declared.</div>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="VipsBlendMode.html" title="enum class in app.photofox.vipsffm.enums">VipsBlendMode</a></span>&nbsp;<span class="element-name">BLEND_MODE_EXCLUSION</span></div>
 <div class="block">somewhat like DIFFERENCE, but lower-contrast</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="BLEND_MODE_HUE">
+<h3>BLEND_MODE_HUE</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="VipsBlendMode.html" title="enum class in app.photofox.vipsffm.enums">VipsBlendMode</a></span>&nbsp;<span class="element-name">BLEND_MODE_HUE</span></div>
+<div class="block">hue of the second, saturation and luminosity of the first</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="BLEND_MODE_SATURATION">
+<h3>BLEND_MODE_SATURATION</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="VipsBlendMode.html" title="enum class in app.photofox.vipsffm.enums">VipsBlendMode</a></span>&nbsp;<span class="element-name">BLEND_MODE_SATURATION</span></div>
+<div class="block">saturation of the second, hue and luminosity of the first</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="BLEND_MODE_COLOUR">
+<h3>BLEND_MODE_COLOUR</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="VipsBlendMode.html" title="enum class in app.photofox.vipsffm.enums">VipsBlendMode</a></span>&nbsp;<span class="element-name">BLEND_MODE_COLOUR</span></div>
+<div class="block">hue and saturation of the second, luminosity of the first</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="BLEND_MODE_LUMINOSITY">
+<h3>BLEND_MODE_LUMINOSITY</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="VipsBlendMode.html" title="enum class in app.photofox.vipsffm.enums">VipsBlendMode</a></span>&nbsp;<span class="element-name">BLEND_MODE_LUMINOSITY</span></div>
+<div class="block">luminosity of the second, hue and saturation of the first</div>
 </div>
 </section>
 </li>

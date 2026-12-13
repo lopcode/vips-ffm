@@ -355,6 +355,11 @@ public class GenerateVClasses {
             if (argument.isRequired() || argument.name().equals("nickname") || argument.name().equals("description")) {
                 continue;
             }
+            if (argument.type() == GValueType.Simple.POINTER) {
+                // no VipsOption carries a raw pointer, so these can't be set from Java
+                logger.info("skipping optional arg \"{}\" of \"{}\" - pointer type", argument.name(), spec.nickname());
+                continue;
+            }
             var poetType = mapArgSpecToPoetType(argument);
             if (poetType == null) {
                 throw new RuntimeException("unexpected null poet type for arg spec: " + argument);
@@ -664,6 +669,7 @@ public class GenerateVClasses {
                 case ENUM -> TypeName.INT;
                 case FLAGS -> TypeName.INT;
                 case OBJECT -> null;
+                case POINTER -> null;
                 case VIPS_IMAGE -> vimageType;
                 case VIPS_ARRAY_INT -> ParameterizedTypeName.get(listType, boxedIntType);
                 case VIPS_ARRAY_DOUBLE -> ParameterizedTypeName.get(listType, boxedDoubleType);

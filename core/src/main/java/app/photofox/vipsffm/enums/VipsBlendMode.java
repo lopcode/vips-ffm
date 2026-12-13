@@ -10,8 +10,6 @@ import java.lang.String;
 ///
 /// The Cairo docs have [a nice explanation of all the blend
 /// modes](https://www.cairographics.org/operators).
-///
-/// The non-separable modes are not implemented.
 public enum VipsBlendMode implements VNamedEnum {
   /// where the second object is drawn, the first is removed
   BLEND_MODE_CLEAR("VIPS_BLEND_MODE_CLEAR", "clear", 0),
@@ -86,7 +84,19 @@ public enum VipsBlendMode implements VNamedEnum {
   BLEND_MODE_DIFFERENCE("VIPS_BLEND_MODE_DIFFERENCE", "difference", 23),
 
   /// somewhat like DIFFERENCE, but lower-contrast
-  BLEND_MODE_EXCLUSION("VIPS_BLEND_MODE_EXCLUSION", "exclusion", 24);
+  BLEND_MODE_EXCLUSION("VIPS_BLEND_MODE_EXCLUSION", "exclusion", 24),
+
+  /// hue of the second, saturation and luminosity of the first
+  BLEND_MODE_HUE("VIPS_BLEND_MODE_HUE", "hue", 25),
+
+  /// saturation of the second, hue and luminosity of the first
+  BLEND_MODE_SATURATION("VIPS_BLEND_MODE_SATURATION", "saturation", 26),
+
+  /// hue and saturation of the second, luminosity of the first
+  BLEND_MODE_COLOUR("VIPS_BLEND_MODE_COLOUR", "colour", 27),
+
+  /// luminosity of the second, hue and saturation of the first
+  BLEND_MODE_LUMINOSITY("VIPS_BLEND_MODE_LUMINOSITY", "luminosity", 28);
 
   public static final String parentName = "VipsBlendMode";
 

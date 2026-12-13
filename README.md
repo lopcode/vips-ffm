@@ -23,7 +23,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.lopcode.vips-ffm:vips-ffm-core:1.11.1")
+    implementation("com.lopcode.vips-ffm:vips-ffm-core:1.11.2")
 }
 ```
 
@@ -57,7 +57,7 @@ module, and the module name above is ignored with an "Unknown module" warning. U
 For an executable jar, you can put `Enable-Native-Access: ALL-UNNAMED` in the manifest rather than passing the flag.
 
 As the project uses the Java FFM API, and Markdown comments, your target must also be JDK 23+. Bindings are currently
-generated from libvips `8.18.7` (but should be safe to use with different minor or patch versions).
+generated from libvips `8.19.0` (but should be safe to use with different minor or patch versions).
 
 > [!NOTE]
 > This library **does not** include `libvips` in the download, you must add it to the system/container you're building
